@@ -3,865 +3,426 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1a1a2e">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a0a">
     <title>Excuse Calendar</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        :root {
-            --bg: #1a1a2e;
-            --card: #16213e;
-            --accent: #e94560;
-            --accent-light: #ff6b6b;
-            --text: #ffffff;
-            --text-muted: #a0a0a0;
-            --success: #4ade80;
-            --warning: #fbbf24;
-        }
-
-        html, body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
             overflow-x: hidden;
         }
-
-        .app {
-            max-width: 430px;
-            margin: 0 auto;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        
+        /* Smooth transitions */
+        .screen {
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
-
-        /* Header */
-        .header {
-            padding: 20px;
-            text-align: center;
-            background: linear-gradient(135deg, var(--bg) 0%, var(--card) 100%);
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            transform: translateY(20px);
         }
-
-        .logo {
-            font-size: 28px;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 0; }
+        
+        /* Button press effect */
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -1px;
         }
-
-        .tagline {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        /* Screens */
-        .screen {
-            flex: 1;
-            padding: 20px;
-            display: none;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .screen.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Onboarding */
-        .onboarding-title {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-
-        .onboarding-subtitle {
-            font-size: 15px;
-            color: var(--text-muted);
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .question-card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .question-label {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .question-label .icon {
-            font-size: 20px;
-        }
-
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .option-btn {
-            background: rgba(255,255,255,0.05);
-            border: 2px solid transparent;
-            color: var(--text);
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-size: 15px;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.2s;
-        }
-
-        .option-btn:hover, .option-btn.selected {
-            background: rgba(233, 69, 96, 0.15);
-            border-color: var(--accent);
-        }
-
-        /* Main App */
-        .welcome-back {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .welcome-sub {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 24px;
-        }
-
-        .event-input-card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .input-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-        }
-
-        .event-input {
-            width: 100%;
-            background: rgba(255,255,255,0.05);
-            border: 2px solid transparent;
-            color: var(--text);
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-family: inherit;
-            margin-bottom: 12px;
-        }
-
-        .event-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .event-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .event-tag {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid transparent;
-            color: var(--text-muted);
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .event-tag:hover, .event-tag.selected {
-            background: rgba(233, 69, 96, 0.2);
-            border-color: var(--accent);
-            color: var(--text);
-        }
-
-        .generate-btn {
-            width: 100%;
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .generate-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.4);
-        }
-
-        .generate-btn:active {
-            transform: translateY(0);
-        }
-
-        /* Excuse Result */
+        
+        /* Card hover */
         .excuse-card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255,255,255,0.05);
-            position: relative;
+            transition: all 0.2s ease;
         }
-
-        .excuse-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
+        .excuse-card:hover {
+            transform: translateY(-2px);
         }
-
-        .excuse-text {
-            font-size: 18px;
-            line-height: 1.5;
-            margin-bottom: 16px;
+        
+        /* Believability meter */
+        .meter-fill {
+            transition: width 0.5s ease;
         }
-
-        .excuse-meta {
-            display: flex;
-            gap: 12px;
-            font-size: 13px;
-            color: var(--text-muted);
+        
+        /* Toast animation */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
         }
-
-        .believability {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .believability-bar {
-            width: 60px;
-            height: 6px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .believability-fill {
-            height: 100%;
-            border-radius: 3px;
-            transition: width 0.3s;
-        }
-
-        .believability-fill.high { background: var(--success); width: 90%; }
-        .believability-fill.medium { background: var(--warning); width: 70%; }
-        .believability-fill.low { background: var(--accent); width: 50%; }
-
-        .action-buttons {
-            display: flex;
-            gap: 12px;
-            margin-top: 16px;
-        }
-
-        .action-btn {
-            flex: 1;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: var(--text);
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .action-btn:hover {
-            background: rgba(255,255,255,0.1);
-        }
-
-        .action-btn.primary {
-            background: var(--accent);
-            border-color: var(--accent);
-        }
-
-        .action-btn.primary:hover {
-            background: var(--accent-light);
-        }
-
-        /* Saved Excuses */
-        .saved-section {
-            margin-top: 30px;
-        }
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .saved-count {
-            background: var(--accent);
-            color: white;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-        }
-
-        .saved-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .saved-item {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .saved-item:hover {
-            background: rgba(255,255,255,0.08);
-        }
-
-        .saved-text {
-            font-size: 14px;
-            flex: 1;
-            margin-right: 12px;
-        }
-
-        .saved-date {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .delete-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 18px;
-            cursor: pointer;
-            padding: 4px 8px;
-        }
-
-        .delete-btn:hover {
-            color: var(--accent);
-        }
-
-        /* Progress Steps */
-        .progress-steps {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 24px;
-        }
-
-        .step-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.2);
-            transition: all 0.3s;
-        }
-
-        .step-dot.active {
-            background: var(--accent);
-            width: 24px;
-            border-radius: 4px;
-        }
-
-        .step-dot.completed {
-            background: var(--success);
-        }
-
-        /* Footer */
-        .footer {
-            padding: 20px;
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .footer a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--text-muted);
-        }
-
-        .empty-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-        }
-
-        /* Toast */
         .toast {
-            position: fixed;
-            bottom: 100px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--card);
-            color: var(--text);
-            padding: 14px 24px;
-            border-radius: 12px;
-            font-size: 14px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-            opacity: 0;
-            transition: all 0.3s;
-            z-index: 1000;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-
-        /* Settings Button */
-        .settings-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: var(--text);
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            font-size: 20px;
-            cursor: pointer;
-            z-index: 100;
-            transition: all 0.2s;
-        }
-
-        .settings-btn:hover {
-            background: rgba(255,255,255,0.2);
+            animation: slideUp 0.3s ease;
         }
     </style>
 </head>
-<body>
-    <div class="app">
+<body class="min-h-screen">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+        
         <!-- Header -->
-        <header class="header">
-            <div class="logo">Excuse Calendar</div>
-            <div class="tagline">Believable excuses for any occasion</div>
+        <header class="px-6 pt-12 pb-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="font-display text-3xl font-bold tracking-tight">Excuse</h1>
+                    <p class="text-neutral-500 text-sm">Calendar</p>
+                </div>
+                <button onclick="showSettings()" class="p-2 rounded-full bg-neutral-900 text-neutral-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+            </div>
         </header>
 
-        <!-- Onboarding Screen -->
-        <div class="screen" id="onboardingScreen">
-            <div class="progress-steps" id="progressSteps">
-                <div class="step-dot active"></div>
-                <div class="step-dot"></div>
-                <div class="step-dot"></div>
-                <div class="step-dot"></div>
-            </div>
+        <!-- ONBOARDING SCREEN -->
+        <div id="onboardingScreen" class="screen flex-1 px-6 pb-8 flex flex-col">
+            <div class="flex-1">
+                <!-- Progress -->
+                <div class="flex gap-2 mb-8">
+                    <div class="h-1 flex-1 bg-neutral-800 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-red-500 to-orange-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
 
-            <h1 class="onboarding-title">Let's get to know you</h1>
-            <p class="onboarding-subtitle">This helps us create believable excuses tailored to your life</p>
+                <div id="questionContainer">
+                    <!-- Question 1 -->
+                    <div class="question-step" data-step="0">
+                        <h2 class="font-display text-2xl font-semibold mb-2">Quick setup</h2>
+                        <p class="text-neutral-400 mb-8">Just 2 questions to make excuses believable</p>
+                        
+                        <p class="text-sm font-medium text-neutral-300 mb-4">Do you have kids?</p>
+                        <div class="space-y-3">
+                            <button onclick="setAnswer('hasKids', true)" class="w-full p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-left hover:border-neutral-600 transition btn-press">
+                                <span class="text-xl mr-3">👶</span>
+                                <span class="font-medium">Yes, I have kids</span>
+                            </button>
+                            <button onclick="setAnswer('hasKids', false)" class="w-full p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-left hover:border-neutral-600 transition btn-press">
+                                <span class="text-xl mr-3">🙅</span>
+                                <span class="font-medium">No kids</span>
+                            </button>
+                        </div>
+                    </div>
 
-            <div id="questionContainer">
-                <!-- Questions injected here -->
+                    <!-- Question 2 -->
+                    <div class="question-step hidden" data-step="1">
+                        <h2 class="font-display text-2xl font-semibold mb-2">Almost done</h2>
+                        <p class="text-neutral-400 mb-8">Last one, promise</p>
+                        
+                        <p class="text-sm font-medium text-neutral-300 mb-4">Work situation?</p>
+                        <div class="space-y-3">
+                            <button onclick="setAnswer('workType', 'office')" class="w-full p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-left hover:border-neutral-600 transition btn-press">
+                                <span class="text-xl mr-3">🏢</span>
+                                <span class="font-medium">Office / 9-5</span>
+                            </button>
+                            <button onclick="setAnswer('workType', 'remote')" class="w-full p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-left hover:border-neutral-600 transition btn-press">
+                                <span class="text-xl mr-3">🏠</span>
+                                <span class="font-medium">Remote work</span>
+                            </button>
+                            <button onclick="setAnswer('workType', 'shift')" class="w-full p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-left hover:border-neutral-600 transition btn-press">
+                                <span class="text-xl mr-3">⏰</span>
+                                <span class="font-medium">Shift work</span>
+                            </button>
+                            <button onclick="setAnswer('workType', 'none')" class="w-full p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-left hover:border-neutral-600 transition btn-press">
+                                <span class="text-xl mr-3">🎓</span>
+                                <span class="font-medium">Student / Not working</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Main App Screen -->
-        <div class="screen active" id="mainScreen">
-            <button class="settings-btn" onclick="resetProfile()">⚙️</button>
+        <!-- MAIN APP SCREEN -->
+        <div id="mainScreen" class="screen flex-1 px-6 pb-24 hidden">
             
-            <h2 class="welcome-back">Need an excuse?</h2>
-            <p class="welcome-sub">What are you trying to get out of?</p>
-
-            <div class="event-input-card">
-                <div class="input-label">Event Type</div>
-                <input type="text" class="event-input" id="eventInput" placeholder="e.g., Birthday party, Work meeting...">
-                
-                <div class="event-tags">
-                    <button class="event-tag" data-type="birthday">🎂 Birthday</button>
-                    <button class="event-tag" data-type="work">💼 Work</button>
-                    <button class="event-tag" data-type="dinner">🍽️ Dinner</button>
-                    <button class="event-tag" data-type="family">👨‍👩‍👧‍👦 Family</button>
-                    <button class="event-tag" data-type="date">💕 Date</button>
-                    <button class="event-tag" data-type="meeting">📅 Meeting</button>
-                </div>
-
-                <button class="generate-btn" onclick="generateExcuse()">Generate Excuse</button>
+            <!-- Category Pills -->
+            <div class="flex gap-2 overflow-x-auto pb-4 mb-4 scrollbar-hide" style="scrollbar-width: none;">
+                <button onclick="setCategory('all')" class="category-pill px-4 py-2 bg-white text-black rounded-full text-sm font-medium whitespace-nowrap btn-press" data-category="all">
+                    All
+                </button>
+                <button onclick="setCategory('work')" class="category-pill px-4 py-2 bg-neutral-900 text-neutral-400 rounded-full text-sm font-medium whitespace-nowrap border border-neutral-800 btn-press" data-category="work">
+                    💼 Work
+                </button>
+                <button onclick="setCategory('social')" class="category-pill px-4 py-2 bg-neutral-900 text-neutral-400 rounded-full text-sm font-medium whitespace-nowrap border border-neutral-800 btn-press" data-category="social">
+                    🎉 Social
+                </button>
+                <button onclick="setCategory('family')" class="category-pill px-4 py-2 bg-neutral-900 text-neutral-400 rounded-full text-sm font-medium whitespace-nowrap border border-neutral-800 btn-press" data-category="family">
+                    👨‍👩‍👧‍👦 Family
+                </button>
+                <button onclick="setCategory('health')" class="category-pill px-4 py-2 bg-neutral-900 text-neutral-400 rounded-full text-sm font-medium whitespace-nowrap border border-neutral-800 btn-press" data-category="health">
+                    🤒 Health
+                </button>
             </div>
 
-            <div id="excuseResult"></div>
+            <!-- Generate Button -->
+            <button onclick="generateExcuse()" class="w-full py-4 bg-gradient-to-r from-red-500 to-orange-500 rounded-xl font-semibold text-lg mb-6 btn-press shadow-lg shadow-red-500/20">
+                Generate Excuse
+            </button>
 
-            <div class="saved-section" id="savedSection" style="display: none;">
-                <div class="section-title">
-                    Saved Excuses
-                    <span class="saved-count" id="savedCount">0</span>
+            <!-- Excuse Result -->
+            <div id="excuseResult" class="mb-6"></div>
+
+            <!-- Saved Section -->
+            <div id="savedSection" class="hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display font-semibold text-lg">Saved</h3>
+                    <span id="savedCount" class="text-xs bg-neutral-800 px-2 py-1 rounded-full text-neutral-400">0</span>
                 </div>
-                <div class="saved-list" id="savedList"></div>
+                <div id="savedList" class="space-y-3"></div>
             </div>
         </div>
 
-        <div class="footer">
-            <p>Use responsibly 😉</p>
-        </div>
+        <!-- Bottom Nav -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-neutral-950 border-t border-neutral-900 px-6 py-4">
+            <div class="max-w-md mx-auto flex justify-around">
+                <button onclick="generateExcuse()" class="flex flex-col items-center gap-1 text-red-500">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span class="text-xs font-medium">Generate</span>
+                </button>
+                <button onclick="showSaved()" class="flex flex-col items-center gap-1 text-neutral-500 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    <span class="text-xs font-medium">Saved</span>
+                </button>
+            </div>
+        </nav>
+
     </div>
 
-    <div class="toast" id="toast"></div>
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-neutral-800 text-white px-4 py-2 rounded-lg text-sm hidden shadow-xl border border-neutral-700"></div>
 
     <script>
-        // User Profile
-        let userProfile = JSON.parse(localStorage.getItem('excuseProfile')) || null;
+        // State
+        let profile = JSON.parse(localStorage.getItem('excuseProfile')) || null;
+        let currentStep = 0;
+        let tempAnswers = {};
+        let currentCategory = 'all';
         let savedExcuses = JSON.parse(localStorage.getItem('savedExcuses')) || [];
-        let currentQuestion = 0;
 
-        const questions = [
-            {
-                id: 'hasKids',
-                icon: '👶',
-                question: 'Do you have children?',
-                options: [
-                    { value: true, label: 'Yes, I have kids', icon: '👨‍👩‍👧‍👦' },
-                    { value: false, label: 'No kids', icon: '🙅' }
-                ]
-            },
-            {
-                id: 'hasPets',
-                icon: '🐕',
-                question: 'Do you have pets?',
-                options: [
-                    { value: 'dog', label: 'Dog 🐕', icon: '' },
-                    { value: 'cat', label: 'Cat 🐈', icon: '' },
-                    { value: 'other', label: 'Other pet', icon: '' },
-                    { value: false, label: 'No pets', icon: '' }
-                ]
-            },
-            {
-                id: 'workType',
-                icon: '💼',
-                question: 'What\'s your work situation?',
-                options: [
-                    { value: 'office', label: 'Office job (9-5)', icon: '' },
-                    { value: 'remote', label: 'Remote work', icon: '' },
-                    { value: 'shift', label: 'Shift work', icon: '' },
-                    { value: 'student', label: 'Student', icon: '' },
-                    { value: 'unemployed', label: 'Not working', icon: '' }
-                ]
-            },
-            {
-                id: 'livingSituation',
-                icon: '🏠',
-                question: 'Living situation?',
-                options: [
-                    { value: 'alone', label: 'Live alone', icon: '' },
-                    { value: 'partner', label: 'With partner/spouse', icon: '' },
-                    { value: 'roommates', label: 'With roommates', icon: '' },
-                    { value: 'parents', label: 'With parents', icon: '' }
-                ]
-            }
-        ];
-
-        const excuseTemplates = {
-            birthday: {
-                withKids: [
-                    "My kid just threw up everywhere - gotta deal with this mess",
-                    "The babysitter canceled last minute and I can't find a replacement",
-                    "My child has a fever and I need to stay home with them",
-                    "Kids school called - need to pick them up ASAP"
-                ],
-                withPets: {
-                    dog: [
-                        "My dog just ate something toxic - rushing to the vet",
-                        "Dog walker didn't show up and he's been inside all day",
-                        "My dog is having digestive issues all over the house"
-                    ],
-                    cat: [
-                        "My cat is stuck in a tree and I need to get her down",
-                        "Cat knocked over a fish tank - water everywhere",
-                        "My cat is having an allergic reaction"
-                    ]
-                },
-                work: [
-                    "Got pulled into an emergency work meeting that just got scheduled",
-                    "My boss needs this project done by tomorrow morning",
-                    "Work crisis - server went down and I'm on call",
-                    "Just got asked to cover someone's shift"
-                ],
-                health: [
-                    "Migraine just hit me out of nowhere",
-                    "Think I'm coming down with something - don't want to risk it",
-                    "My back just went out - can barely move",
-                    "Allergies are acting up badly today"
-                ],
-                family: [
-                    "Family emergency just came up",
-                    "My parents just showed up at my place unannounced",
-                    "Sibling needs help moving tonight",
-                    "Cousin's flight got delayed - gotta pick them up"
-                ]
-            },
+        // Excuse Database
+        const excuses = {
             work: {
-                health: [
+                withKids: [
+                    "Kid's school called - need to pick them up ASAP",
+                    "Babysitter canceled last minute, no coverage",
+                    "Child has a fever, staying home with them",
+                    "Kids are both sick, juggling doctor appointments"
+                ],
+                withoutKids: [
                     "Woke up with a terrible migraine",
-                    "Stomach bug hit me overnight",
-                    "My doctor called with urgent test results",
-                    "Physical therapy appointment was moved to today"
+                    "Stomach bug hit overnight, can't leave bathroom",
+                    "Food poisoning from dinner last night",
+                    "Migraine aura started, can't look at screens"
                 ],
-                family: [
-                    "Childcare fell through at the last minute",
-                    "Family emergency I need to handle",
-                    "My partner is sick and I need to take care of them",
-                    "Parents having an issue and need my help"
+                office: [
+                    "Car won't start, waiting for AAA",
+                    "Got a flat on the highway",
+                    "Check engine light came on mid-commute",
+                    "Locked keys in car at gas station"
                 ],
-                home: [
-                    "Water pipe burst in my apartment",
-                    "My apartment flooded - dealing with maintenance",
-                    "Power went out and I need to be home for the electrician",
-                    "Locked myself out of my house"
-                ],
-                car: [
-                    "Car won't start - waiting for AAA",
-                    "Got a flat tire on the way",
-                    "Check engine light came on - taking it to the shop",
-                    "Car accident (minor, but need to deal with insurance)"
+                remote: [
+                    "Internet is completely down, tech support coming",
+                    "Power outage in my building",
+                    "Laptop died and won't turn on",
+                    "VPN is down, can't access anything"
                 ]
             },
-            dinner: {
-                work: [
-                    "Work meeting ran way over and I'm still stuck here",
-                    "Client emergency came up - gotta handle it",
-                    "Boss scheduled a last-minute review",
-                    "Project deadline moved up - need to finish tonight"
+            social: {
+                withKids: [
+                    "No babysitter, can't find coverage",
+                    "Kid has a school thing I forgot about",
+                    "Children's schedules conflicted last minute",
+                    "Partner's working late, gotta watch the kids"
                 ],
-                social: [
-                    "Double booked - completely forgot I had another commitment",
-                    "Friend is going through a breakup and needs support",
-                    "Got invited to something I can't get out of",
-                    "Previous plans I forgot about just got confirmed"
+                withoutKids: [
+                    "Double booked, forgot about another commitment",
+                    "Friend going through breakup needs support",
+                    "Family thing came up unexpectedly",
+                    "Previous plans I forgot just got confirmed"
                 ],
-                health: [
-                    "Not feeling great - think I'm getting sick",
-                    "Anxiety is really bad today - need to stay in",
-                    "Stomach is upset from lunch - better not risk it",
-                    "Exhausted from this week - need to recharge"
+                general: [
+                    "Not feeling up to socializing tonight",
+                    "Anxiety is acting up, need to stay in",
+                    "Completely exhausted from this week",
+                    "Just need some alone time tonight"
                 ]
             },
             family: {
-                work: [
-                    "Work emergency - have to go in",
+                withKids: [
+                    "Kids have a thing I completely forgot about",
+                    "Childcare fell through at the last second",
+                    "School event I promised I'd attend",
+                    "Kids are fighting nonstop, can't leave them"
+                ],
+                withoutKids: [
+                    "Work emergency just came up",
                     "On call and just got paged",
-                    "Deadline moved up - gotta work tonight",
-                    "Mandatory overtime just announced"
+                    "Deadline moved up, gotta work tonight",
+                    "Boss needs this done by tomorrow"
                 ],
-                partner: [
-                    "Partner planned a surprise for us tonight",
-                    "Date night was planned - forgot to mention it",
-                    "Significant other not feeling well",
-                    "Relationship talk we need to have"
-                ],
-                self: [
-                    "Really need some alone time tonight",
-                    "Mental health day - just can't do a gathering",
-                    "Burned out from work - need to rest",
-                    "Personal stuff I need to sort out"
+                general: [
+                    "Partner planned something without telling me",
+                    "Need to help a friend move tonight",
+                    "Cousin's flight delayed, gotta pick them up",
+                    "Apartment flooded, dealing with maintenance"
+                ]
+            },
+            health: {
+                general: [
+                    "Migraine just hit out of nowhere",
+                    "Stomach is wrecked, better not risk it",
+                    "Feeling feverish, don't want to spread anything",
+                    "Back went out, can barely move",
+                    "Allergies are brutal today",
+                    "Think I'm getting sick, gonna rest"
                 ]
             }
         };
 
-        // Initialize
+        // Init
         function init() {
-            if (!userProfile) {
+            if (!profile) {
                 showOnboarding();
             } else {
-                showMainScreen();
-                renderSavedExcuses();
+                showMain();
+                updateSavedCount();
             }
         }
 
         function showOnboarding() {
-            document.getElementById('onboardingScreen').classList.add('active');
-            document.getElementById('mainScreen').classList.remove('active');
-            renderQuestion();
+            document.getElementById('onboardingScreen').classList.remove('hidden');
+            document.getElementById('mainScreen').classList.add('hidden');
+            updateProgress();
         }
 
-        function showMainScreen() {
-            document.getElementById('onboardingScreen').classList.remove('active');
-            document.getElementById('mainScreen').classList.add('active');
+        function showMain() {
+            document.getElementById('onboardingScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
         }
 
-        function renderQuestion() {
-            const container = document.getElementById('questionContainer');
-            const q = questions[currentQuestion];
+        function updateProgress() {
+            const pct = ((currentStep + 1) / 2) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+        }
+
+        function setAnswer(key, value) {
+            tempAnswers[key] = value;
             
-            let optionsHtml = q.options.map(opt => `
-                <button class="option-btn" onclick="selectOption('${q.id}', '${opt.value}')">
-                    ${opt.label}
-                </button>
-            `).join('');
-
-            container.innerHTML = `
-                <div class="question-card">
-                    <div class="question-label">
-                        <span class="icon">${q.icon}</span>
-                        ${q.question}
-                    </div>
-                    <div class="options">
-                        ${optionsHtml}
-                    </div>
-                </div>
-            `;
-
-            updateProgressDots();
+            // Animate transition
+            const currentQ = document.querySelector(`[data-step="${currentStep}"]`);
+            
+            if (currentStep === 0) {
+                currentStep++;
+                currentQ.classList.add('hidden');
+                document.querySelector(`[data-step="1"]`).classList.remove('hidden');
+                updateProgress();
+            } else {
+                // Complete onboarding
+                profile = tempAnswers;
+                localStorage.setItem('excuseProfile', JSON.stringify(profile));
+                showToast('Profile saved!');
+                setTimeout(showMain, 300);
+            }
         }
 
-        function updateProgressDots() {
-            const dots = document.querySelectorAll('.step-dot');
-            dots.forEach((dot, i) => {
-                dot.classList.remove('active', 'completed');
-                if (i < currentQuestion) dot.classList.add('completed');
-                if (i === currentQuestion) dot.classList.add('active');
+        function setCategory(cat) {
+            currentCategory = cat;
+            
+            // Update UI
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                if (pill.dataset.category === cat) {
+                    pill.className = 'category-pill px-4 py-2 bg-white text-black rounded-full text-sm font-medium whitespace-nowrap btn-press';
+                } else {
+                    pill.className = 'category-pill px-4 py-2 bg-neutral-900 text-neutral-400 rounded-full text-sm font-medium whitespace-nowrap border border-neutral-800 btn-press';
+                }
             });
         }
 
-        function selectOption(questionId, value) {
-            if (!userProfile) userProfile = {};
-            userProfile[questionId] = value;
-            
-            // Visual feedback
-            const buttons = document.querySelectorAll('.option-btn');
-            buttons.forEach(btn => btn.classList.remove('selected'));
-            event.target.classList.add('selected');
-            
-            setTimeout(() => {
-                currentQuestion++;
-                if (currentQuestion < questions.length) {
-                    renderQuestion();
-                } else {
-                    completeOnboarding();
-                }
-            }, 300);
-        }
-
-        function completeOnboarding() {
-            localStorage.setItem('excuseProfile', JSON.stringify(userProfile));
-            showToast('Profile saved!');
-            showMainScreen();
-        }
-
         function generateExcuse() {
-            const eventType = document.querySelector('.event-tag.selected')?.dataset.type || 'general';
-            const customEvent = document.getElementById('eventInput').value;
+            const hasKids = profile?.hasKids;
+            const workType = profile?.workType;
             
-            let excuses = [];
+            let pool = [];
             
-            // Build excuse pool based on profile
-            if (userProfile.hasKids === 'true' && excuseTemplates[eventType]?.withKids) {
-                excuses = [...excuses, ...excuseTemplates[eventType].withKids];
+            // Build pool based on category and profile
+            if (currentCategory === 'all' || currentCategory === 'work') {
+                if (hasKids) pool.push(...excuses.work.withKids);
+                else pool.push(...excuses.work.withoutKids);
+                
+                if (workType === 'office') pool.push(...excuses.work.office);
+                if (workType === 'remote') pool.push(...excuses.work.remote);
             }
             
-            if (userProfile.hasPets && userProfile.hasPets !== 'false' && excuseTemplates[eventType]?.withPets?.[userProfile.hasPets]) {
-                excuses = [...excuses, ...excuseTemplates[eventType].withPets[userProfile.hasPets]];
+            if (currentCategory === 'all' || currentCategory === 'social') {
+                if (hasKids) pool.push(...excuses.social.withKids);
+                else pool.push(...excuses.social.withoutKids);
+                pool.push(...excuses.social.general);
             }
             
-            if (excuseTemplates[eventType]?.work) {
-                excuses = [...excuses, ...excuseTemplates[eventType].work];
+            if (currentCategory === 'all' || currentCategory === 'family') {
+                if (hasKids) pool.push(...excuses.family.withKids);
+                else pool.push(...excuses.family.withoutKids);
+                pool.push(...excuses.family.general);
             }
             
-            if (excuseTemplates[eventType]?.health) {
-                excuses = [...excuses, ...excuseTemplates[eventType].health];
-            }
-            
-            if (excuseTemplates[eventType]?.family) {
-                excuses = [...excuses, ...excuseTemplates[eventType].family];
+            if (currentCategory === 'all' || currentCategory === 'health') {
+                pool.push(...excuses.health.general);
             }
             
             // Fallback
-            if (excuses.length === 0) {
-                excuses = [
-                    "Something urgent came up - gotta deal with it",
-                    "Not feeling great - better sit this one out",
-                    "Double booked - completely forgot about another commitment",
-                    "Family stuff I need to handle"
-                ];
+            if (pool.length === 0) {
+                pool = excuses.health.general;
             }
             
-            const excuse = excuses[Math.floor(Math.random() * excuses.length)];
-            const believability = Math.random() > 0.3 ? 'high' : (Math.random() > 0.5 ? 'medium' : 'low');
+            const excuse = pool[Math.floor(Math.random() * pool.length)];
+            const believability = Math.floor(Math.random() * 20) + 80; // 80-99%
             
-            displayExcuse(excuse, eventType, believability, customEvent);
+            displayExcuse(excuse, believability);
         }
 
-        function displayExcuse(text, type, believability, customEvent) {
+        function displayExcuse(text, believability) {
             const container = document.getElementById('excuseResult');
-            const typeLabels = {
-                birthday: '🎂 Birthday',
-                work: '💼 Work',
-                dinner: '🍽️ Dinner',
-                family: '👨‍👩‍👧‍👦 Family',
-                date: '💕 Date',
-                meeting: '📅 Meeting',
-                general: '📋 Event'
-            };
             
             container.innerHTML = `
-                <div class="excuse-card">
-                    <div class="excuse-label">${typeLabels[type] || '📋 Event'}${customEvent ? ` • ${customEvent}` : ''}</div>
-                    <div class="excuse-text">"${text}"</div>
-                    <div class="excuse-meta">
-                        <div class="believability">
-                            Believability:
-                            <div class="believability-bar">
-                                <div class="believability-fill ${believability}"></div>
-                            </div>
-                        </div>
-                        <span>${believability === 'high' ? '90%' : believability === 'medium' ? '70%' : '50%'}</span>
+                <div class="excuse-card bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="text-xs font-medium text-neutral-500 uppercase tracking-wider">${currentCategory === 'all' ? 'Random' : currentCategory}</span>
+                        <span class="text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">${believability}% believable</span>
                     </div>
-                    <div class="action-buttons">
-                        <button class="action-btn" onclick="copyExcuse('${text.replace(/'/g, "\\'")}')">📋 Copy</button>
-                        <button class="action-btn primary" onclick="saveExcuse('${text.replace(/'/g, "\\'")}', '${type}')">💾 Save</button>
-                        <button class="action-btn" onclick="generateExcuse()">🔄 New</button>
+                    
+                    <p class="text-lg font-medium mb-4 leading-relaxed">"${text}"</p>
+                    
+                    <div class="h-1 bg-neutral-800 rounded-full overflow-hidden mb-4">
+                        <div class="meter-fill h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full" style="width: ${believability}%"></div>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button onclick="copyExcuse('${text.replace(/'/g, "\\'")}')" class="flex-1 py-3 bg-neutral-800 rounded-xl text-sm font-medium hover:bg-neutral-700 transition btn-press">
+                            Copy
+                        </button>
+                        <button onclick="saveExcuse('${text.replace(/'/g, "\\'")}')" class="flex-1 py-3 bg-neutral-800 rounded-xl text-sm font-medium hover:bg-neutral-700 transition btn-press">
+                            Save
+                        </button>
+                        <button onclick="shareExcuse('${text.replace(/'/g, "\\'")}')" class="px-4 py-3 bg-neutral-800 rounded-xl hover:bg-neutral-700 transition btn-press">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                            </svg>
+                        </button>
                     </div>
                 </div>
             `;
@@ -869,80 +430,92 @@
 
         function copyExcuse(text) {
             navigator.clipboard.writeText(text).then(() => {
-                showToast('Copied to clipboard!');
+                showToast('Copied!');
             });
         }
 
-        function saveExcuse(text, type) {
-            const excuse = {
-                id: Date.now(),
-                text,
-                type,
-                date: new Date().toLocaleDateString()
-            };
-            savedExcuses.unshift(excuse);
-            localStorage.setItem('savedExcuses', JSON.stringify(savedExcuses));
-            renderSavedExcuses();
-            showToast('Excuse saved!');
-        }
-
-        function renderSavedExcuses() {
-            const container = document.getElementById('savedList');
-            const section = document.getElementById('savedSection');
-            const count = document.getElementById('savedCount');
-            
-            if (savedExcuses.length === 0) {
-                section.style.display = 'none';
+        function saveExcuse(text) {
+            if (savedExcuses.find(e => e.text === text)) {
+                showToast('Already saved');
                 return;
             }
             
-            section.style.display = 'block';
-            count.textContent = savedExcuses.length;
+            savedExcuses.unshift({
+                text,
+                category: currentCategory,
+                date: new Date().toLocaleDateString()
+            });
             
-            container.innerHTML = savedExcuses.map(e => `
-                <div class="saved-item" onclick="copyExcuse('${e.text.replace(/'/g, "\\'")}')">
+            localStorage.setItem('savedExcuses', JSON.stringify(savedExcuses));
+            updateSavedCount();
+            showToast('Saved!');
+        }
+
+        function shareExcuse(text) {
+            if (navigator.share) {
+                navigator.share({ text });
+            } else {
+                copyExcuse(text);
+            }
+        }
+
+        function showSaved() {
+            const section = document.getElementById('savedSection');
+            const list = document.getElementById('savedList');
+            
+            if (savedExcuses.length === 0) {
+                showToast('No saved excuses');
+                return;
+            }
+            
+            section.classList.remove('hidden');
+            list.innerHTML = savedExcuses.map((e, i) => `
+                <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-start justify-between">
                     <div>
-                        <div class="saved-text">${e.text}</div>
-                        <div class="saved-date">${e.date}</div>
+                        <p class="text-sm mb-1">"${e.text}"</p>
+                        <span class="text-xs text-neutral-500">${e.date}</span>
                     </div>
-                    <button class="delete-btn" onclick="deleteExcuse(${e.id}, event)">×</button>
+                    <button onclick="deleteSaved(${i})" class="text-neutral-500 hover:text-red-500 ml-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
                 </div>
             `).join('');
+            
+            // Scroll to saved
+            section.scrollIntoView({ behavior: 'smooth' });
         }
 
-        function deleteExcuse(id, event) {
-            event.stopPropagation();
-            savedExcuses = savedExcuses.filter(e => e.id !== id);
+        function deleteSaved(index) {
+            savedExcuses.splice(index, 1);
             localStorage.setItem('savedExcuses', JSON.stringify(savedExcuses));
-            renderSavedExcuses();
-            showToast('Deleted');
+            updateSavedCount();
+            showSaved();
         }
 
-        function resetProfile() {
+        function updateSavedCount() {
+            document.getElementById('savedCount').textContent = savedExcuses.length;
+        }
+
+        function showSettings() {
             if (confirm('Reset your profile?')) {
-                userProfile = null;
-                currentQuestion = 0;
                 localStorage.removeItem('excuseProfile');
+                profile = null;
+                tempAnswers = {};
+                currentStep = 0;
                 showOnboarding();
             }
         }
 
-        function showToast(message) {
+        function showToast(msg) {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2000);
         }
 
-        // Event listeners
-        document.querySelectorAll('.event-tag').forEach(tag => {
-            tag.addEventListener('click', () => {
-                document.querySelectorAll('.event-tag').forEach(t => t.classList.remove('selected'));
-                tag.classList.add('selected');
-            });
-        });
-
-        // Initialize app
+        // Start
         init();
     </script>
 </body>
