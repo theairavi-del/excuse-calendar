@@ -576,55 +576,60 @@
             ]
         };
 
-        // Modified generate function to support free mode
+        // Generate excuse function
         async function generateExcuse() {
+            console.log('Generate clicked', { profile, apiKey, currentCategory });
+            
             // Check if profile exists
             if (!profile) {
+                console.log('No profile, showing onboarding');
                 showToast('Please complete setup first');
                 showOnboarding();
                 return;
             }
             
-            const eventType = document.getElementById('eventInput').value || currentCategory;
+            // Check if API key exists
+            if (!apiKey) {
+                console.log('No API key, showing setup');
+                showToast('Please set up first');
+                showApiSetup();
+                return;
+            }
+            
+            const eventInput = document.getElementById('eventInput');
+            const eventType = eventInput && eventInput.value ? eventInput.value : currentCategory;
             const btn = document.getElementById('generateBtn');
+            
+            console.log('Generating for:', eventType);
             
             btn.disabled = true;
             btn.textContent = 'Generating...';
             btn.classList.add('generating');
             
-            try {
-                let excuse;
-                
-                if (apiKey === 'FREE_MODE') {
-                    // Try to generate using free API with timeout
+            // Always show a fallback excuse immediately for reliability
+            const category = fallbackExcuses[eventType] || fallbackExcuses[currentCategory] || fallbackExcuses['all'];
+            let excuse = category[Math.floor(Math.random() * category.length)];
+            
+            // Try to get better excuse from API
+            if (apiKey === 'FREE_MODE') {
+                try {
                     const prompt = buildPrompt(eventType);
+                    console.log('Trying free API');
                     
-                    try {
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 5000);
-                        
-                        const response = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), {
-                            method: 'GET',
-                            signal: controller.signal
-                        });
-                        
-                        clearTimeout(timeoutId);
-                        
-                        if (response.ok) {
-                            excuse = await response.text();
-                            // Clean up response
-                            excuse = excuse.trim().replace(/["']/g, '');
-                        } else {
-                            throw new Error('API failed');
+                    const response = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt));
+                    
+                    if (response.ok) {
+                        const apiExcuse = await response.text();
+                        if (apiExcuse && apiExcuse.length > 5) {
+                            excuse = apiExcuse.trim().replace(/["']/g, '');
                         }
-                    } catch (apiError) {
-                        // Use fallback excuses if API fails
-                        console.log('Free API failed, using fallback');
-                        const category = fallbackExcuses[eventType] || fallbackExcuses['all'];
-                        excuse = category[Math.floor(Math.random() * category.length)];
                     }
-                } else if (apiKey) {
-                    // Use OpenAI
+                } catch (e) {
+                    console.log('API failed, using fallback');
+                }
+            } else {
+                // Try OpenAI
+                try {
                     const prompt = buildPrompt(eventType);
                     const response = await fetch('https://api.openai.com/v1/chat/completions', {
                         method: 'POST',
@@ -635,39 +640,29 @@
                         body: JSON.stringify({
                             model: 'gpt-3.5-turbo',
                             messages: [
-                                {
-                                    role: 'system',
-                                    content: 'You are a helpful assistant that generates believable excuses for getting out of events. Be creative but realistic. Respond with ONLY the excuse text, no quotes or explanations.'
-                                },
-                                {
-                                    role: 'user',
-                                    content: prompt
-                                }
+                                { role: 'system', content: 'Generate believable excuses. Respond with ONLY the excuse text.' },
+                                { role: 'user', content: prompt }
                             ],
                             max_tokens: 100,
                             temperature: 0.8
                         })
                     });
                     
-                    if (!response.ok) throw new Error('API error');
-                    const data = await response.json();
-                    excuse = data.choices[0].message.content.trim();
-                } else {
-                    showToast('Please set up API key or use Free Mode');
-                    showApiSetup();
-                    return;
+                    if (response.ok) {
+                        const data = await response.json();
+                        excuse = data.choices[0].message.content.trim();
+                    }
+                } catch (e) {
+                    console.log('OpenAI failed, using fallback');
                 }
-                
-                const believability = Math.floor(Math.random() * 15) + 85; // 85-99%
-                displayExcuse(excuse, believability, eventType);
-            } catch (error) {
-                console.error('Error:', error);
-                showToast('Error generating excuse. Try again.');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Generate Excuse';
-                btn.classList.remove('generating');
             }
+            
+            const believability = Math.floor(Math.random() * 15) + 85;
+            displayExcuse(excuse, believability, eventType);
+            
+            btn.disabled = false;
+            btn.textContent = 'Generate Excuse';
+            btn.classList.remove('generating');
         }
 
         // Start
